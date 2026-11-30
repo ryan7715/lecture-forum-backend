@@ -4,8 +4,9 @@ import { UserCreateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passwordUtility.ts";
 import {CreateUserInputType} from "../schemas/user/createUser.ts";
 import { Prisma } from "../generated/prisma/client.ts";
+import jwtUtility from "../utils/jwt/jwtUtility.ts";
 
-// UserController라는 이름의 "user"sms
+// UserController라는 이름의 "user"이라는
 // 경로상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
 // 컨드톨러(일꾼)은 (req: Request, res: Response) => {} 모양으로 정해져 있음
 // Request와 Response는 내장타입이 아니라, 가져온 타입이어야 함
@@ -95,6 +96,26 @@ const login = async (req: Request, res: Response) => {
         }
 
         // 사용자 확인은 끝났고, 로그인 처리를 진행
+
+        // 로그인 -> 이 사람은 "사용자"가 맞으니까, 내 안에서 통용될 수 있는 신분증을 발금해주는 일
+        // 인터넷에서 '통신'을 한다는 건 지속적으로 유지되는 통신이 아니라, 원하는 내용만 보내주고 끊어지는 통신을 함
+        // 통신이 지속적으로 유지되는 '전화 통화' 방식이 아니라 한 번 보내고 끝나는 '편지' 방식을 취함
+        // 그렇기 때문에 매 번 요청을 보낼 때마다 사용자에 대한 확인이 필요함 <- 감소화를 위해 '로그인'이 필요한 것
+
+        // 신분증은 위조가 불가능해야 하고, 위조가 불가능하도록 장치를 해두어야 하는데,
+        // 위조 불가한 신분증을 만들어 내기 위한 패키지 : jsonwebtoken
+        const token = jwtUtility.generateToken(user.id);
+
+        // user 변수 안에 있는 내용 중 deletedAt과 password는 제외하고 나머지만 safeUserInfo에 저장
+        const { password: _, deletedAt, ...safeUserInfo} = user;
+
+        res.status(200).json({
+            user: safeUserInfo,
+            token,
+        });
+
+
+
     } catch (error) {
     }
 };
