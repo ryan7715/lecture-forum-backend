@@ -1,113 +1,116 @@
-import { type Request, type Response} from "express";
+import { type Request, type Response } from "express";
+import { Prisma } from "../generated/prisma/client.ts";
 import userService from "../services/userService.ts";
 import { UserCreateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passwordUtility.ts";
-import {CreateUserInputType} from "../schemas/user/createUser.ts";
-import { Prisma } from "../generated/prisma/client.ts";
+import { CreateUserInputType } from "../schemas/user/createUser.ts";
 import jwtUtility from "../utils/jwt/jwtUtility.ts";
+import { LoginInputType } from "../schemas/user/login.ts";
 
-// UserController라는 이름의 "user"이라는
-// 경로상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
-// 컨드톨러(일꾼)은 (req: Request, res: Response) => {} 모양으로 정해져 있음
-// Request와 Response는 내장타입이 아니라, 가져온 타입이어야 함
-// 컨트롤러는 첫 번째 매개변수의 req 자리에 프론트엔드에서 보내 온 편지 자체가 들어옴
-//          두 번쨰 매개변수의 res 자리에는 앞으로 내보야냐 하는 빈 택배상자가 들어옴
+// userController 라는 이름의 "user"는
+// 경로 상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
+
+// 컨트롤러(일꾼)은 (req: Request, res: Response) => {} 모양으로 정해져 있음
+// Request와 Response는 내장타입이 아니라, express에서 가져온 타입이어야 함
+// 컨트롤러는 첫번째 매개변수인 req 자리에 프론트엔드에서 보내온 편지 자체가 들어옴
+//           두번째 매개변수인 res 자리에는 앞으로 내보내야 하는 빈 택배상자가 들어옴
 
 // 컨트롤러 계층은 프로그램 내부에서 데이터를 조작하는 1차 일꾼
 
-const createUser =  async (req: Request, res: Response) => {
-  // 1. 프론트 엔드에서 보내온 정보를 편지에서 읽고
+const createUser = async (req: Request, res: Response) => {
+    // 1. 프론트엔드에서 보내온 정보를 편지에서 읽고
     try {
-    const { username, password, nickname, email, phoneNumber, gender, role } = req.body;
+        const { username, password, nickname, email, phoneNumber, gender } = req.body;
 
+        // 2. 그 정보가 옳은지 판단하고
+        // 2-1. 안 맞으면 처리가 안됐다는 내용으로 택배를 보내고
+        const validateUser: CreateUserInputType = {
+            username: username,
+            password: password,
+            nickname: nickname,
+            email: email,
+            phoneNumber: phoneNumber,
+            gender: gender,
+        };
 
-  // 2. 그 정보가 옳은 지 판단하고
-  // 2-1 안 맞으면 처리가 안 됐다는 내용으로 택배를 보내고
-  const validateUser: CreateUserInputType = {
-      username: username,
-      password: password,
-      nickname: nickname,
-      email: email,
-      phoneNumber: phoneNumber,
-      gender: gender,
-  }
+        //                이미 User 테이블에 등록된 '사용자'라는 뜻을 담은 데이터 덩어리가 아니라
+        // 3-0. 데이터베이스에게 보내 줄, 'User 테이블에 추가"할" 데이터'를 만들어줌
+        const newUser: UserCreateInput = {
+            ...validateUser,
+            password: await passwordUtility.hashPassword(password),
+        };
 
-  // 3. 이미 User 테이블에 등록된 '사용자'라는 뜻을 담은 데이터 덩어리가 아니라
- // 3-0. 데이터베이스에게 보내 줄, 'User 테이블에 추가할 데이터'를 만들어줌
-    const newUser: UserCreateInput = {
-        ...validateUser,
-        password: await passwordUtility.hashPassword(password),
-    };
+        // 3-1. 데이터베이스에게 newUser 내용을 저장하도록 요청
+        //      데이터베이스와 통신을 하는 일을 할 service도, 내부에서 일이 끝날 때 까지 기다려야 함
 
-  // 3-1 데이터베이스에게 newUser 내용을 저장하도록 요청
-  //     데이터베이스와 통신을 하는 일을 service도, 내부에서 일이 끝날 때까지 기다려야 함
+        // 위에서 이미 password라는 이름의 변수를 쓰고 있음
+        // 구조분해할당을 하려고 하는데 -> 그래서 객체 안의 key 이름을 변수명으로 써서 구조분해할당을 해야되는데
+        //                            이미 쓰고 있는 상황이라 불가능함
+        //                            '이름을 바꿔서 쓰겠다'라고 password: 변수명  을 쓸 수 있음
+        const { password: _, ...etc } = await userService.createUser(newUser);
 
-  // 위에서 이미 password라는 이름의 변수를 쓰고 있음,
-  //구조분해할당을 하려고 하는데 -> 그래서 객체 안의 key 이름을 변수명으로 써서 구조분해 할당을 해야 하는데
-  //                             이미 쓰고 있는 상황이라 불가능함
-  //                             '이름을 바꿔서 쓰겠다.'라고 password: 변수명을 쓸 수 있음
-  const { password: _ , ...etc } = await userService.createUser(newUser);
+        // 4. 회원 가입이 됐다는 내용으로 택배를 보내야 함
+        // 여기서부터는 응답(Response) 처리
+        // res라는, 앞으로 응답에 나갈 박스에
+        // result 결과를 json으로 가공하여 넣음
+        res.status(201).json(etc);
+    } catch (error) {
+        // try를 실행할 때 어디서든지 에러날 경우, catch 절이 실행이 됨
 
-  // 4. 회원가입이 됐다는 내용으로 택배를 보낸다.
- // 여기서부터는 응당 (Response)처리
- // res라는, 앞으로 응답에 나갈 박스에
- // result 결과를 json으로 가공하여 넣음
- res.status(201).json(etc);
- } catch (error) {
-     // try를 실행할 때, 어디서든지 에러 날 경우 catch 절이 실행이 됨
+        // 프리즈마에서 발생된 에러인지 내로잉
+        if (error instanceof Prisma.PrismaClientKnownRequestError) {
+            // Prisma error 객체 내부에 code 항목 값이 "P2002"인 것은
+            // 중복값이 있을 때의 에러코드임
+            if (error.code === "P2002") {
+                const errorMessage = error.message;
 
-     // 프리즈마에서 발생된 에러인지 내로잉
-     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-         // Prisma error 객체 내부에서 code 항목 값이 "P2002"인 것은
-         // 중복값이 있을 때의 에러코드임
-         if (error.code === "P2002") {
-             const errorMessage = error.message;
+                if (errorMessage.includes("username")) {
+                    res.status(409).json({ message: "이미 사용 중인 아이디입니다." });
+                }
+                if (errorMessage.includes("nickname")) {
+                    res.status(409).json({ message: "이미 사용 중인 닉네임입니다." });
+                }
+                if (errorMessage.includes("email")) {
+                    res.status(409).json({ message: "이미 사용 중인 이메일입니다." });
+                }
+            }
+        }
 
-             if (errorMessage.includes("username")) {
-                 res.status(409).json({ message: "이미 사용 중인 아이디 입니다." });
-             }
-             if (errorMessage.includes("nickname")) {
-                 res.status(409).json({ message: "이미 사용 중인 닉네임 입니다." });
-             }
-             if (errorMessage.includes("email")) {
-                 res.status(409).json({ message: "이미 사용 중인 이메일 입니다." });
-             }
-         }
-     }
-     console.log(error);
-     res.status(500).json({ message: "유저 생성 중 오류가 발생하였습니다." });
- }
+        console.log(error);
+        res.status(500).json({ message: "유저 생성 중 오류가 발생되었습니다." });
+    }
 };
 
 const login = async (req: Request, res: Response) => {
     try {
         // login 이라는 기능은,
         // 들어온 비밀번호 값과 데이터베이스에서 조회해서 가져온 비밀번호 값을 비교하는 일
-        const { username, password} = req.body;
+        const { username, password }: LoginInputType = req.body;
 
-        const user = await userService.getUserByUsername(username)
+        const user = await userService.getUserByUsername(username);
         if (!user || user.deletedAt) {
             throw new Error("INVALID_CREDENTIALS");
         }
 
-        const isValid = await passwordUtility.verifyPassword(password, user.password);     ///  비밀번호 검증해서 맞으면 true, 틀리면 false
+        const isValid = await passwordUtility.verifyPassword(password, user.password); // 비밀번호 검증해서 맞으면 t, 틀리면 f
         if (!isValid) {
             throw new Error("INVALID_CREDENTIALS");
         }
 
         // 사용자 확인은 끝났고, 로그인 처리를 진행
 
-        // 로그인 -> 이 사람은 "사용자"가 맞으니까, 내 안에서 통용될 수 있는 신분증을 발금해주는 일
-        // 인터넷에서 '통신'을 한다는 건 지속적으로 유지되는 통신이 아니라, 원하는 내용만 보내주고 끊어지는 통신을 함
+        // 로그인 -> 이 사람은 "사용자"가 맞으니까, 내 안에서 통용될 수 있는 신분증을 발급해주는 일
+        // 인터넷에서 '통신'을 한다는건 지속적으로 유지되는 통신이 아니라, 원하는 내용만 보내주고 끊어지는 통신을 함
         // 통신이 지속적으로 유지되는 '전화 통화' 방식이 아니라 한 번 보내고 끝나는 '편지' 방식을 취함
-        // 그렇기 때문에 매 번 요청을 보낼 때마다 사용자에 대한 확인이 필요함 <- 감소화를 위해 '로그인'이 필요한 것
+        // 그렇기 때문에 매 번 요청을 보낼 때마다 사용자에 대한 확인이 필요함 <- 간소화를 위해 '로그인'이 필요한 것
 
         // 신분증은 위조가 불가능해야 하고, 위조가 불가능하도록 장치를 해두어야 하는데,
-        // 위조 불가한 신분증을 만들어 내기 위한 패키지 : jsonwebtoken
+        // 위조 불가한 신분증을 만들어내기 위한 패키지 : jsonwebtoken (jwt)
+
         const token = jwtUtility.generateToken(user.id);
 
         // user 변수 안에 있는 내용 중 deletedAt과 password는 제외하고 나머지만 safeUserInfo에 저장
-        const { password: _, deletedAt, ...safeUserInfo} = user;
+        const { password: _, deletedAt, ...safeUserInfo } = user;
 
         res.status(200).json({
             user: safeUserInfo,
@@ -117,6 +120,7 @@ const login = async (req: Request, res: Response) => {
         if (error instanceof Error) {
             if (error.message === "INVALID_CREDENTIALS") {
                 res.status(401).json({ message: "아이디 또는 비밀번호가 일치하지 않습니다." });
+                return;
             }
         }
 
@@ -125,14 +129,10 @@ const login = async (req: Request, res: Response) => {
     }
 };
 
-
-const updateUser = (req: Request, res: Response)  => {
-
-};
-
+const updateUser = (req: Request, res: Response) => {};
 
 export default {
     createUser,
+    login,
     updateUser,
 };
-
