@@ -82,18 +82,16 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
 };
 
 // 관리자인지를 확인하는 미들웨어 <- authenticate의 바로 다음에 나와야 되는 녀석
-const requiredAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
+export const requiredAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!req.user) {
-        res.status(401).json({ message: "인증 정보가 없습니다. 먼저 로그인 해주세요."});
+        res.status(401).json({ message: "인증 정보가 없습니다. 먼저 로그인 해주세요." });
         return;
     }
     if (req.user.role !== RoleType.ADMIN) {
-        res.status(403).json({ message: "해당 기능에 접근할 수 있는 관리자 권한이 없습니다."});
+        res.status(403).json({ message: "해당 기능에 접근할 수 있는 관리자 권한이 없습니다." });
         return;
     }
     next();
-}
-
-
+};
 
 // 사용자인지를 확인하는 미들웨어
