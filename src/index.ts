@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import userRouter from "./routes/userRouter.ts";
 import cors from "cors";
+import adminRouter from "./routes/admin/adminRouter.ts";
 
 // 환경설정 파일을 불러오는 도구가 필요함 => 그래서 설치한 게 dotenv라는 패키지
 // 환경설정 파일을 불러오는 dotenv 패키지 호출
@@ -26,15 +27,15 @@ app.use(express.urlencoded({ extended: true}));
 // 교차 출러 리소스 공유 (CORS)를 허용하는 건 백엔드에서 증명하여 허용해야 함 -> cors(옵션)
 // cosrs() 만 사용하면 모든 프론트에느드 주소에서 요처잉 들어오는 걸 허용 증명을 하는 것
 // cors({ origin: "주소" }) 를 통해 특정 주소에 대해서만 허용 증명을 할 수 있음
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+app.use(cors({ origin: "http://localhost:5174", credentials: true }));
 
 
 // 이 앱에 Request가 들어올 때의 경로를 읽어서
 // 첫 번째 매개변수의 값인 '/user'로 시작하면, 두 번째 매개변수의 파일로 Routing 시킴
 app.use("/user", userRouter)
-// app.use("/post", postRouter);
-// app.use("/notice", noticeRouter);
 
+// 관리자가 사용해야 하는 라우팅
+app.use("/admin", adminRouter);
 
 
 

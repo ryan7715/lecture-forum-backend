@@ -44,7 +44,15 @@ const getUserByUsername = async (username: string) => {
     return user;
 };
 
+const getUserById = async (id: number) => {
+    return await prisma.user.findUnique({
+       where: { id: id},
+    });
+
+}
+
 export default {
     createUser,
     getUserByUsername,
+    getUserById,
 };

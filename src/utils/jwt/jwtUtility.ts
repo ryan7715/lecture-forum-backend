@@ -9,7 +9,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 const SECRET_KEY = process.env.SECRET_KEY || "";
 
 
-// styled-components는 'DefaultTheme'라는 타입을 만들어주고, 사용할 때 이 타입을 재지정해서 써라
+// styled-components는 'DefaultTheme' 라는 타입을 만들어주고, 사용할 때 이 타입을 재지정해서 써라
 // 라고 했기 때문에 styled.d.ts 로 재지정하여 사용했고
 // jsonwebtoken은 신분증의 기본 형태 타입(JwtPayload)를 제공해주고
 // 이 안에 무슨 내용이 담길지는 직접 덧붙여서 써라
