@@ -7,6 +7,22 @@ const createCategory = async (data: CategoryCreateInput) => {
     });
 };
 
+const updateCategory = async () => {
+    // UPDATE category SET name = '뭐뭐' WHERE id = z;
+    // data 라는 매개변수에 { name: 'xx' }
+    // data라는 매개변수에 { name: 'xx' }
+    // update 메소드로 create와 마찬가지로, 업데이트가 "끝난" category 데이터를 반환
+
+
+    await prisma.category.update({
+        data,
+        where: {
+            id,
+        }
+    })
+}
+
 export default {
     createCategory,
+    updateCategory,
 };

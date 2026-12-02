@@ -4,9 +4,12 @@ import { Router } from "express";
 import adminCategoryController from "../../controllers/admin/adminCategoryController.ts";
 import { validate } from "../../middlewares/validate.ts";
 import { createCategorySchema } from "../../schemas/category/createCategory.ts";
+import { adminUpdateCategorySchema } from "../../schemas/category/updateCategory.ts";
 
 const router = Router();
 
 router.post("/", validate(createCategorySchema), adminCategoryController.createCategory);
+router.patch("/", validate(adminUpdateCategorySchema), adminCategoryController.updateCategory);
+router.patch("/:id/toggle")
 
 export default router;

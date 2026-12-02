@@ -76,8 +76,10 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
             res.status(401).json({
                 message: "유효하지 않은 토큰 형식입니다. 다시 로그인해주세요.",
             });
+            return;
         }
         res.status(500).json({ message: "인증 처리 중 서버 에러가 발생되었습니다." });
+        return;
     }
 };
 
