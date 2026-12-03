@@ -55,5 +55,5 @@ model Category {
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
   name      String        @unique
-  state     CategoryState @default(ACTIVE)
+  status     CategoryState @default(ACTIVE)
 }

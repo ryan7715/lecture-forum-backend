@@ -49,9 +49,9 @@ const toggleCategoryStatus = async (id: number) => {
 
     // status를 반대로 업데이트 하는 일
     const newStatus =
-        category.state === CategoryState.ACTIVE ? CategoryState.INACTIVE : CategoryState.ACTIVE;
+        category.status === CategoryState.ACTIVE ? CategoryState.INACTIVE : CategoryState.ACTIVE;
     const input: CategoryUpdateInput = {
-        state: newStatus,
+        status: newStatus,
     };
 
     // service가 service를 호출할 수 있음

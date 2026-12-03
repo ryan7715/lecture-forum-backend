@@ -26,7 +26,7 @@ const createCategory = async (req: Request, res: Response) => {
     try {
         // 사용자 확인 했고, 들어와야 되는 입력값에 대한 검증도 끝났음
         // 입력값을 데이터베이스에 쓰고, 완료 됐다는 결과만 프론트엔드에게 알려주면 끝
-        const { name, state }: CreateCategoryInputType = req.body;
+        const { name, status }: CreateCategoryInputType = req.body;
 
         // 위에 쓴 CreateCategoryInputType은
         // 프론트엔드에서 지켜야하는 입력값 모양 타입
@@ -34,7 +34,7 @@ const createCategory = async (req: Request, res: Response) => {
         // 아래에 쓴 CategoryCreateInput은
         // 데이터베이스에 쓰기 위해서 지켜야하는 모양 타입
 
-        const input: CategoryCreateInput = { name, state };
+        const input: CategoryCreateInput = { name, status };
         const result = await categoryService.createCategory(input);
 
         res.status(201).json({
