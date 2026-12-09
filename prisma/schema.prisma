@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  // Prisma ORM은 스키마 파일을 읽어 들여서 Typescript를 생성해줌
+  // Prisma ORM은 이 스키마 파일을 읽어들여서 Typescript를 생성해줌
   output   = "../src/generated/prisma"
 }
 
@@ -26,28 +26,31 @@ enum CategoryState {
 }
 
 // 이 아랫부분에는 내가 실제 데이터베이스에 사용할 모델링을 기재 -> Prisma 문법을 통해
-// model 키워들 써서 만들어낸 것은
-// Javascript에서는 '객체/가 되면, DB에서는 테이블이 됨
-// 옵션-----
-// @id : primary key
-// @default (값): default
-// @unique: unique
 
+// model 키워드를 써서 만들어낸 것은
+// Javascript에서는 '객체'가 되며, DB에서는 테이블이 됨
+// 옵션 ------------------
+// @id : primary key
+// @default(값) : default
+// @unique : unique
+// @updatedAt : 해당 칼럼이 수정될 때 자동으로 수정 시간을 갱신해주는 옵션
 model User {
   id          Int        @id @default(autoincrement())
   createdAt   DateTime   @default(now()) // 삽입할 때 기본값으로 삽입 시간을 자동으로 기록
   updatedAt   DateTime   @updatedAt
-  deletedAt   DateTime? // 타입에 ?를 넣으면 null을 허용한다는 것
+  deletedAt   DateTime? // 타입에 ? 를 넣으면 null을 허용한다는 뜻
   username    String     @unique
   password    String
   nickname    String     @unique
   email       String     @unique
-  phoneNumber String     @unique // 전화번호는 통신사에 전화만 하면 바로 바꿀 수 있기 때문에, unique를 거는 것은 쉽지 않다.
-  zipcode     String?
+  phoneNumber String // 전화번호는 통신사에 전화만 하면 바로 바꿀 수 있기 때문에, unique를 걸기 어려움
+  zipCode     String?
   address1    String?
   address2    String?
   gender      GenderType
   role        RoleType   @default(USER)
+
+  posts Post[] // User가 부모이고(1), Post가 자식(N)
 }
 
 model Category {
@@ -55,5 +58,35 @@ model Category {
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
   name      String        @unique
-  status     CategoryState @default(ACTIVE)
+  status    CategoryState @default(ACTIVE)
+
+  posts Post[]
+}
+
+model Post {
+  id          Int       @id @default(autoincrement())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  title       String
+  // Prisma에 써주는 String 타입은, 사실 varchar(191)이 기본값
+  // 글 내용이 담겨야 하는 'content'는 191자로는 모자름
+  // DB의 타입이 varchar(191)이 아닌, text 타입으로 바꿔주고 싶음
+  content     String    @db.Text
+  views       Int       @default(0)
+  // 투표글이 아니라 일반글을 적게도 허용해주고 싶음
+  // status를 통해 "NORMAL" | "VOTE" 나누어 관리할 수도 있지만,
+  // 구지 그렇게 status를 추가하지 않고, NULL이라면 일반글로 처리하도록
+  option1Text String?
+  option2Text String?
+
+  // (실제 저장되는 칼럼) 이 Post가 관계를 맺고 있는 사용자Id가 여기에 저장
+  userId     Int
+  // 이 아래 칼럼은 실제로 DB에 저장되는 칼럼이 아님
+  // Prisma가 자동으로 userId 칼럼을 읽어서 덧붙여주는 가상 칼럼
+  // fields에 들어가는 배열값 : 관계를 맺고 있는 테이블에서 조회해야 하는 PK 값이 기록된 칼럼
+  // references에 들어가는 배열값 : fields의 값으로 찾아봐야되는 부모 칼럼
+  user       User     @relation(fields: [userId], references: [id])
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
 }
