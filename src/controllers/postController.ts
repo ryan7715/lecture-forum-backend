@@ -104,7 +104,7 @@ const updatePost = async (req: AuthRequest, res: Response) => {
     }
 };
 
-const deletePost = async (req: AuthRequest, res: Response) => {}
+const deletePost = async (req: AuthRequest, res: Response) => {};
 
 export default {
     createPost,
