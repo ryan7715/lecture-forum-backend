@@ -7,7 +7,7 @@ export const adminUpdateUserSchema = z.object({
     email: z.email(),
     phoneNumber: z.string(),
     gender: z.enum(GenderType),
-    role: z.enum(RoleType),
+    role: z.enum(RoleType)
 });
 
 export type AdminUpdateUserInputType = z.infer<typeof adminUpdateUserSchema>;

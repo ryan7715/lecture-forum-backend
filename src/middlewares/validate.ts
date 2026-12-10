@@ -1,9 +1,12 @@
+
+
 // middleware,
 // Express가 내부적으로 각 계층을 넘어가는데 중간에 가로채서 무언가 목적을 달성시키는 함수
 // middleware의 함수는, (req, res, next) => {} 의 모양이어야 함
 // req : 외부에서 들어온 내용
 // res : 앞으로 외부로 내보내야 되는 박스
 // next : 다음 함수로 진행하는 명령
+
 
 // 이 파일에는 들어오는 값이 정상적인지 체크하는 기능을 가진 미들웨어를 작성
 import { ZodType } from "zod";
@@ -32,8 +35,9 @@ export const validate = (schema: ZodType) => {
         // validate 작업을 끝내고 컨트롤러로 넘어가야 되는 상황
         req.body = result.data;
         next();
-    };
-};
+    }
+}
+
 
 // 원래의 미들웨어 방식으로 만들었다면,
 //  1번 코드

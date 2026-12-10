@@ -10,10 +10,9 @@ import { UserUpdateInput } from "../../generated/prisma/models/User.ts";
 const getUserList = async (req: Request, res: Response) => {
     try {
         // 쿼리 스트링으로 들어온 값을 꺼내서 '검증'
-        // 퀴리 스트링은 req.query
-        const page = Number(req.query.page) || 1; // 입력값이 잘못됐을 경우, 기본값인 1로 처리함
+        // 쿼리 스트링은 req.query
+        const page = Number(req.query.page) || 1; // 입력값이 잘못됐거나 없는 경우 기본값인 1로 처리함
         const size = Number(req.query.size) || 20;
-
 
         // 서비스에게 요청
         const result = await userService.getUserList(page, size);
@@ -25,13 +24,10 @@ const getUserList = async (req: Request, res: Response) => {
     } catch (error) {
         console.log(error);
         res.status(500).json({
-            message: "유저 목록을 불러오는 중 오류가 발생되었습니다."
-        })
+            message: "유저 목록을 불러오는 중 오류가 발생되었습니다.",
+        });
     }
 };
-
-
-
 
 const getUserById = async (req: Request<{ id: string }>, res: Response) => {
     try {
@@ -191,4 +187,3 @@ export default {
     updateUser,
     deleteUser,
 };
-

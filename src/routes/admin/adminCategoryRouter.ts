@@ -14,4 +14,5 @@ router.post("/", validate(createCategorySchema), adminCategoryController.createC
 router.patch("/:id", validate(adminUpdateCategorySchema), adminCategoryController.updateCategory);
 router.patch("/:id/toggle", adminCategoryController.toggleCategoryStatus);
 
+
 export default router;
