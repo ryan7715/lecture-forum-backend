@@ -19,10 +19,24 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
     const list = await prisma.post.findMany({
         where,
         orderBy: {
-            id: "desc"
+            id: "desc",
         },
         skip: (page - 1) * size,
         take: size,
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickname: true,
+                },
+            },
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+        },
     });
 
     const total = await prisma.post.count({
@@ -34,8 +48,8 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
         size,
         list,
         total,
-    }
-}
+    };
+};
 
 const createPost = async (data: PostCreateInput) => {
     return await prisma.post.create({
@@ -47,10 +61,10 @@ const updatePost = async (id: number, data: PostUpdateInput) => {
     return await prisma.post.update({
         data,
         where: {
-            id
-        }
+            id,
+        },
     });
-}
+};
 
 export default {
     getPostById,
