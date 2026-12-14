@@ -146,13 +146,11 @@ const updatePost = async (req: AuthRequest, res: Response) => {
 
         // req.body 에서 입력값 꺼내고
         // 서비스에게 보낼 update 재조립
-        const { title, content, option1Text, option2Text }: UpdatePostInputType = req.body;
+        const { title, content }: UpdatePostInputType = req.body;
 
         const input: PostUpdateInput = {
             title,
             content,
-            option1Text: option1Text ?? null,
-            option2Text: option2Text ?? null,
         };
 
         // 서비스에게 보내고
