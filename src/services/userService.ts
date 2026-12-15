@@ -36,8 +36,8 @@ const getUserList = async (page: number, size: number) => {
     const total = await prisma.user.count();
 
     return {
-        page,     // page와 size도 같이 넣어주는 이유는,
-        size,     // 기본값이 적용될 경우, 프론트엔드는 몇 페이지의 몇 개인지 모름. 그러니까 같이 넣어줌
+        page, // page와 size도 같이 넣어주는 이유는,
+        size, // 기본값이 적용될 경우, 프론트엔드는 몇 페이지의 몇 개인지 모름. 그러니까 같이 넣어줌
         list: users,
         total,
     };
