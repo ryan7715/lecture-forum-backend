@@ -224,9 +224,6 @@ importers:
       '@types/morgan':
         specifier: ^1.9.10
         version: 1.9.10
-      '@types/node':
-        specifier: ^26.6.6
-        version: 26.6.6
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
