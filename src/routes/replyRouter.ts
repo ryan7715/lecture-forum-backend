@@ -8,5 +8,6 @@ const router = Router();
 
 router.post("/:postId", authenticate, validate(replySchema), replyController.createReply);
 router.put("/:replyId", authenticate, validate(replySchema), replyController.updateReply);
+router.delete("/:replyId", authenticate, replyController.deleteReply);
 
 export default router;
