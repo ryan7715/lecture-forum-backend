@@ -13,7 +13,7 @@ const getReplyList = async (postId: number, page: number, size: number) => {
     const list = await prisma.reply.findMany({
         where: {
             postId,
-            deleteAt: null,
+            deletedAt: null,
         },
         orderBy: { id: "desc" },
         include: {
