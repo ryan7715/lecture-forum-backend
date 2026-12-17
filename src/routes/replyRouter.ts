@@ -1,11 +1,12 @@
 import { Router } from "express";
 import replyController from "../controllers/replyController.ts";
 import { authenticate } from "../middlewares/auth.ts";
-import { createReplySchema } from "../schemas/reply/createReply.ts";
+import { replySchema } from "../schemas/reply/replySchema.ts";
 import { validate } from "../middlewares/validate.ts";
 
 const router = Router();
 
-router.post("/:postId", authenticate, validate(createReplySchema), replyController.createReply);
+router.post("/:postId", authenticate, validate(replySchema), replyController.createReply);
+router.put("/:replyId", authenticate, validate(replySchema), replyController.updateReply);
 
 export default router;
