@@ -53,8 +53,16 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
                     name: true,
                 },
             },
+            _count: {
+                select: {
+                    replies: true,
+                    votes: true,
+                }
+            }
         },
     });
+
+    console.log(list);
 
     const total = await prisma.post.count({
         where,
