@@ -1,11 +1,14 @@
 import { type Request, type Response } from "express";
 import { Prisma } from "../generated/prisma/client.ts";
 import userService from "../services/userService.ts";
-import { UserCreateInput } from "../generated/prisma/models/User.ts";
+import { UserCreateInput, UserUpdateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passwordUtility.ts";
 import { CreateUserInputType } from "../schemas/user/createUser.ts";
 import jwtUtility from "../utils/jwt/jwtUtility.ts";
 import { LoginInputType } from "../schemas/user/login.ts";
+import { AuthRequest } from "../middlewares/auth.ts";
+import { UpdateUserInputType } from "../schemas/user/updateUser.ts";
+import { PrismaClientKnownRequestError } from "../generated/prisma/internal/prismaNamespace.ts";
 
 // userController 라는 이름의 "user"는
 // 경로 상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
@@ -16,6 +19,28 @@ import { LoginInputType } from "../schemas/user/login.ts";
 //           두번째 매개변수인 res 자리에는 앞으로 내보내야 하는 빈 택배상자가 들어옴
 
 // 컨트롤러 계층은 프로그램 내부에서 데이터를 조작하는 1차 일꾼
+
+const getMe = async (req: AuthRequest, res: Response) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({
+                message: "로그인이 필요한 서비스입니다.",
+            });
+        }
+        const userId = user.id;
+
+        const result = await userService.getUserById(userId);
+        res.status(200).json({
+            message: "사용자 정보 조회가 완료되었습니다.",
+            data: result,
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "사용자 정보 조회에 실패되었습니다.",
+        });
+    }
+};
 
 const createUser = async (req: Request, res: Response) => {
     // 1. 프론트엔드에서 보내온 정보를 편지에서 읽고
@@ -129,9 +154,48 @@ const login = async (req: Request, res: Response) => {
     }
 };
 
-const updateUser = (req: Request, res: Response) => {};
+const updateUser = async (req: AuthRequest, res: Response) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(403).json({
+                message: "로그인이 필요한 서비스입니다.",
+            });
+        }
+        const userId = user.id;
+        const prev: UpdateUserInputType = req.body;
+
+        const input: UserUpdateInput = prev;
+
+        const result = await userService.updateUser(userId, input);
+        res.status(200).json({
+            message: "회원정보 수정이 완료되었습니다.",
+            data: result,
+        });
+    } catch (error) {
+        // 닉네임이 중복됐을 때
+        if (error instanceof PrismaClientKnownRequestError) {
+            if (error.code === "P2002") {
+                const errorMessage = error.message;
+
+                if (errorMessage.includes("nickname")) {
+                    return res.status(409).json({ message: "이미 사용 중인 닉네임입니다." });
+                }
+                if (errorMessage.includes("email")) {
+                    return res.status(409).json({ message: "이미 사용 중인 이메일입니다." });
+                }
+            }
+            if (error.code === "P2025") {
+                return res.status(404).json({ message: "사용자를 찾을 수 없습니다." });
+            }
+        }
+        console.log(error);
+        res.status(500).json({ message: "사용자 정보 수정이 실패되었습니다." });
+    }
+};
 
 export default {
+    getMe,
     createUser,
     login,
     updateUser,
