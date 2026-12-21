@@ -9,6 +9,8 @@ import { LoginInputType } from "../schemas/user/login.ts";
 import { AuthRequest } from "../middlewares/auth.ts";
 import { UpdateUserInputType } from "../schemas/user/updateUser.ts";
 import { PrismaClientKnownRequestError } from "../generated/prisma/internal/prismaNamespace.ts";
+import { UpdatePasswordInputType } from "../schemas/user/updatePassword.ts";
+import PasswordUtility from "../utils/password/passwordUtility.ts";
 
 // userController 라는 이름의 "user"는
 // 경로 상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
@@ -191,6 +193,55 @@ const updateUser = async (req: AuthRequest, res: Response) => {
         }
         console.log(error);
         res.status(500).json({ message: "사용자 정보 수정이 실패되었습니다." });
+        // 아래론 어차피 진행할 코드가 없으니, return 생략
+    }
+};
+
+const updatePassword = async (req: AuthRequest, res: Response) => {
+    try {
+        const loginUser = req.user;
+        if (!loginUser) {
+            return res.status(403).json({
+                message: "로그인이 필요한 서비스입니다.",
+            });
+        }
+        const userId = loginUser.id;
+
+        const { prevPassword, nextPassword }: UpdatePasswordInputType = req.body;
+        // 1. prevPassword를 꺼내서 지금 현재 비밀번호가 맞는지 검사
+        const user = await userService.getUserById(userId);
+        if (!user || user.deletedAt) {
+            throw new Error("INVALID_CREDENTIALS");
+        }
+
+        const isValid = await passwordUtility.verifyPassword(prevPassword, user.password); // 비밀번호 검증해서 맞으면 t, 틀리면 f
+        if (!isValid) {
+            throw new Error("INVALID_CREDENTIALS");
+        }
+
+        // 2. nextPassword를 가지고 암호화해서
+        const data: UserUpdateInput = {
+            password: await PasswordUtility.hashPassword(nextPassword),
+        };
+
+        // 3. 서비스에 전달
+        const result = await userService.updateUser(userId, data);
+        res.status(200).json({
+            message: "비밀번호 수정이 완료되었습니다.",
+            data: result,
+        });
+    } catch (error) {
+        if (error instanceof Error) {
+            if (error.message === "INVALID_CREDENTIALS") {
+                return res.status(401).json({
+                    message: "사용자 정보 변경 권한이 존재하지 않습니다.",
+                });
+            }
+        }
+        console.log(error);
+        res.status(500).json({
+            message: "사용자 비밀번호 변경 작업 중 서버 오류가 발생되었습니다.",
+        });
     }
 };
 
@@ -199,4 +250,5 @@ export default {
     createUser,
     login,
     updateUser,
+    updatePassword,
 };

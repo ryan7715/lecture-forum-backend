@@ -7,6 +7,7 @@ import { createUserSchema } from "../schemas/user/createUser.ts";
 import { loginSchema } from "../schemas/user/login.ts";
 import { authenticate } from "../middlewares/auth.ts";
 import { updateUserSchema } from "../schemas/user/updateUser.ts";
+import { updatePasswordSchema } from "../schemas/user/updatePassword.ts";
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.get("/", authenticate, userController.getMe);
 router.post("/create", validate(createUserSchema), userController.createUser);
 router.post("/login", validate(loginSchema), userController.login);
 router.patch("/", authenticate, validate(updateUserSchema), userController.updateUser);
+router.put("/", authenticate, validate(updatePasswordSchema), userController.updatePassword);
 
 export default router;
