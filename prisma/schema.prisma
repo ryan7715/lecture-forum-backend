@@ -50,9 +50,10 @@ model User {
   gender      GenderType
   role        RoleType   @default(USER)
 
-  posts   Post[] // User가 부모이고(1), Post가 자식(N)
-  votes   Vote[]
-  replies Reply[]
+  posts     Post[] // User가 부모이고(1), Post가 자식(N)
+  votes     Vote[]
+  replies   Reply[]
+  inquiries Inquiry[]
 }
 
 model Category {
@@ -145,4 +146,20 @@ model Reply {
 
   @@index([userId])
   @@index([postId])
+}
+
+model Inquiry {
+  id         Int       @id @default(autoincrement())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+  title      String
+  content    String    @db.Text
+  answer     String?   @db.Text // 관리자가 답변한 내용이 기록되는 칸
+  answeredAt DateTime?
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
