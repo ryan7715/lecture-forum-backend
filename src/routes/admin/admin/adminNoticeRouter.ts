@@ -9,4 +9,4 @@ router.post("/", validate(noticeSchema), adminNoticeController.createNotice);
 router.patch("/:id", validate(noticeSchema), adminNoticeController.updateNotice);
 router.delete("/:id", adminNoticeController.deleteNotice);
 
-export default router;
+export default router
