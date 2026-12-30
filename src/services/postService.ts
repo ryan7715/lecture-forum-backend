@@ -5,26 +5,26 @@ const getPostById = async (id: number) => {
     return await prisma.post.findUnique({
         where: {
             id,
-            deletedAt: null
+            deletedAt: null,
         },
         include: {
             user: {
                 select: {
                     id: true,
-                    nickname: true
-                }
+                    nickname: true,
+                },
             },
             category: {
                 select: {
                     id: true,
                     name: true,
-                }
-            }
-        }
+                },
+            },
+        },
     });
 };
 
-const getPostList = async (categoryId: number | undefined, page: number, size: number) => {
+const getPostList = async (page: number, size: number, categoryId: number | undefined) => {
     const where = {
         // 매개변수로 들어온 categoryId가 undefined이면, 항목 자체를 출력해주지 않기 위한 방법
         // categoryId가 있으면, 소괄호 안의 값이 { category } 이고, 그 앞에 스프레드가 붙어서 ...{ category } => category 가 들어가게 되고
@@ -57,12 +57,10 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
                 select: {
                     replies: true,
                     votes: true,
-                }
-            }
+                },
+            },
         },
     });
-
-    console.log(list);
 
     const total = await prisma.post.count({
         where,
@@ -93,15 +91,15 @@ const updatePost = async (id: number, data: PostUpdateInput) => {
                 select: {
                     id: true,
                     nickname: true,
-                }
+                },
             },
             category: {
                 select: {
                     id: true,
                     name: true,
-                }
-            }
-        }
+                },
+            },
+        },
     });
 };
 
