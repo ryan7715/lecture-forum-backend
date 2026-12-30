@@ -21,9 +21,10 @@ const getNoticeList = async (req: Request, res: Response) => {
 
 const getNoticeById = async (req: Request<{ id: string }>, res: Response) => {
     try {
-       const id = Number(req.params.id);
-       if (isNaN(id))
-           return res.status(404).json({ message: "조회할 공지사황 ID가 잘못되었습니다."});
+        const id = Number(req.params.id);
+        if (!isNaN(id))
+            if (isNaN(id))
+                return res.status(404).json({ message: "조회할 공지사항 ID가 잘못되었습니다." });
 
         const result = await noticeService.getNoticeById(id);
         res.status(200).json({

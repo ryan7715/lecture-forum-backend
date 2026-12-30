@@ -22,27 +22,16 @@ import PasswordUtility from "../utils/password/passwordUtility.ts";
 
 // 컨트롤러 계층은 프로그램 내부에서 데이터를 조작하는 1차 일꾼
 
-const getMe = async (req: AuthRequest, res: Response) => {
-    try {
-        const user = req.user;
-        if (!user) {
-            return res.status(401).json({
-                message: "로그인이 필요한 서비스입니다.",
-            });
-        }
-        const userId = user.id;
+const getMe = (req: AuthRequest, res: Response) => {
+    // 이대로 전달을 하면, req.user에 password 항목이 있으니 이게 문제가 되지 않느냐
+    if (!req.user) return;
+    const { password, ...data } = req.user;
 
-        const result = await userService.getUserById(userId);
-        res.status(200).json({
-            message: "사용자 정보 조회가 완료되었습니다.",
-            data: result,
-        });
-    } catch (error) {
-        res.status(500).json({
-            message: "사용자 정보 조회에 실패되었습니다.",
-        });
-    }
-};
+    res.status(200).json({
+        message: "토큰이 정상적으로 확인되었습니다.",
+        data,
+    });
+}
 
 const createUser = async (req: Request, res: Response) => {
     // 1. 프론트엔드에서 보내온 정보를 편지에서 읽고
@@ -226,9 +215,10 @@ const updatePassword = async (req: AuthRequest, res: Response) => {
 
         // 3. 서비스에 전달
         const result = await userService.updateUser(userId, data);
+        const { password, ...abc } = result;
         res.status(200).json({
             message: "비밀번호 수정이 완료되었습니다.",
-            data: result,
+            data: abc,
         });
     } catch (error) {
         if (error instanceof Error) {
